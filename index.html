@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Palette from Image</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <div class="panel">
+    <div class="block">
+      <p class="label">Picked palettes</p>
+      <input type="range" id="seed" min="0" max="100" value="0" title="Drag for a different palette from the same image">
+    </div>
+    <div class="block">
+      <p class="label">Palette</p>
+      <div class="palette-row">
+        <div class="swatches" id="swatches" title="Extracted colors"></div>
+        <div class="countbtns">
+          <button id="plus" title="More colors">+</button>
+          <button id="minus" title="Fewer colors">&minus;</button>
+        </div>
+      </div>
+      <p class="hint" id="count-hint">5 colors</p>
+    </div>
+    <div class="actions">
+      <button class="browse" id="browse" title="Choose or drop an image">Browse image
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      </button>
+      <div class="export-wrap">
+        <button class="export" id="export-png" title="Download PNG of image + palette">Export palette</button>
+        <button class="caret" id="caret" title="More export options">&#9662;</button>
+        <div class="menu" id="menu">
+          <button data-act="png">Export PNG (image + palette)</button>
+          <button data-act="hex">Export HEX list (.txt)</button>
+          <button data-act="copy">Copy HEX to clipboard</button>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+
+  <div class="stage" id="stage" title="Drop an image here">
+    <div class="imgbox" id="imgbox">
+      <div class="empty" id="empty">Browse or drop an image to build a palette.</div>
+      <img id="preview" hidden alt="uploaded image">
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

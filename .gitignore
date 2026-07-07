@@ -1,0 +1,5 @@
+# OS / editor cruft
+.DS_Store
+
+# Private — never publish. This is my personal writing playbook.
+TODO.md

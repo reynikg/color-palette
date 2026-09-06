@@ -1,53 +1,109 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
 <title>Color Palette from Image</title>
+<script>
+/* set the ground before first paint — light is the default */
+try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch(e){}
+</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="app">
-  <div class="panel">
-    <div class="block">
-      <p class="label">Picked palettes</p>
-      <input type="range" id="seed" min="0" max="100" value="0" title="Drag for a different palette from the same image">
-    </div>
-    <div class="block">
-      <p class="label">Palette</p>
-      <div class="palette-row">
-        <div class="swatches" id="swatches" title="Extracted colors"></div>
-        <div class="countbtns">
-          <button id="plus" title="More colors">+</button>
-          <button id="minus" title="Fewer colors">&minus;</button>
-        </div>
-      </div>
-      <p class="hint" id="count-hint">5 colors</p>
-    </div>
-    <div class="actions">
-      <button class="browse" id="browse" title="Choose or drop an image">Browse image
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-      </button>
-      <div class="export-wrap">
-        <button class="export" id="export-png" title="Download PNG of image + palette">Export palette</button>
-        <button class="caret" id="caret" title="More export options">&#9662;</button>
-        <div class="menu" id="menu">
-          <button data-act="png">Export PNG (image + palette)</button>
-          <button data-act="hex">Export HEX list (.txt)</button>
-          <button data-act="copy">Copy HEX to clipboard</button>
-        </div>
-      </div>
-    </div>
-    <input type="file" id="file" accept="image/*" hidden>
-  </div>
 
-  <div class="stage" id="stage" title="Drop an image here">
-    <div class="imgbox" id="imgbox">
-      <div class="empty" id="empty">Browse or drop an image to build a palette.</div>
-      <img id="preview" hidden alt="uploaded image">
+<header class="top">
+  <div class="meta">
+    <h1>Color Palette</h1>
+    <span class="badge">v1.0</span>
+  </div>
+  <button class="ghost" id="theme" title="Cycle ground: light / dark / auto">&#9689; Light</button>
+</header>
+
+<div class="wrap">
+
+  <section class="stage">
+    <div class="plate" id="plate" title="Drop an image here">
+      <div class="imgbox" id="imgbox">
+        <div class="empty" id="empty">Empty &mdash; browse or drop an image<br>to build a palette.</div>
+        <img id="preview" hidden alt="source image">
+      </div>
+      <div class="platefoot">
+        <span id="pf-left">Fig.01 &mdash; no source</span>
+        <span id="pf-right">&#9671; 00 Stops</span>
+      </div>
     </div>
+  </section>
+
+  <div class="panel">
+
+    <section class="sec">
+      <h2>Source</h2>
+      <div class="stack">
+        <button class="big" id="browse" title="Choose or drop an image">Browse image &#8599;</button>
+      </div>
+      <p class="hint">Nothing leaves this browser. Pixels are read locally.</p>
+    </section>
+
+    <section class="sec">
+      <h2>Extract &mdash; &#8635; reroll for a different read</h2>
+      <div class="stack">
+        <div class="trait">
+          <span class="tlabel">Stops</span>
+          <div class="tval" id="count">05</div>
+          <button class="ghost" id="minus" title="Fewer colors">&minus;</button>
+          <button class="ghost" id="plus" title="More colors">+</button>
+        </div>
+        <div class="trait">
+          <span class="tlabel">Seed</span>
+          <div class="dial">
+            <span class="end">00</span>
+            <input type="range" id="seed" min="0" max="100" value="0" title="Drag for a different palette from the same image">
+            <span class="end">100</span>
+            <span class="read" id="seed-read">000</span>
+          </div>
+          <button class="ghost" id="reroll" title="Random seed">&#8635;</button>
+        </div>
+      </div>
+      <p class="hint">Stops set the cluster count. Seed re-runs k-means from a different start.</p>
+    </section>
+
+    <section class="sec">
+      <h2>Palette &mdash; click swatch to copy hex</h2>
+      <div class="swatches" id="swatches"><div class="void">No read yet</div></div>
+      <p class="hint" id="status">Load an image to build a palette.</p>
+    </section>
+
+    <section class="sec">
+      <h2>Export</h2>
+      <div class="stack">
+        <div class="export-wrap">
+          <div class="menu" id="menu">
+            <button data-act="png">Export PNG plate</button>
+            <button data-act="hex">Export hex list (.txt)</button>
+            <button data-act="copy">Copy hex to clipboard</button>
+          </div>
+          <div class="trait">
+            <button id="export-png" class="wide" title="Download a plate: image + palette">Export plate</button>
+            <button class="ghost" id="caret" title="More export options">&#9662;</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint">Plate carries its own ground &mdash; independent of this interface theme.</p>
+    </section>
+
   </div>
 </div>
+
+<input type="file" id="file" accept="image/*" hidden>
+
+<footer class="bottom">
+  <span>Sys.3 / K-Means / Local</span>
+  <span id="foot-right">N&deg;0417</span>
+</footer>
+
 <script src="script.js"></script>
 </body>
 </html>

@@ -5,7 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow">
+
 <title>Color Palette from Image</title>
+<meta name="description" content="Extract a color palette from any image. Runs entirely in the browser — nothing is uploaded.">
+
+<!-- Icons -->
+<link rel="icon" href="images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+<link rel="manifest" href="images/site.webmanifest">
+<meta name="application-name" content="Color Palette">
+<meta name="apple-mobile-web-app-title" content="Color Palette">
+
+<!-- Browser chrome follows the ground: warm paper by default, warm near-black in dark -->
+<meta name="theme-color" content="#EDE9DE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141310" media="(prefers-color-scheme: dark)">
+
+<!-- Link previews. SITE_URL is the only absolute path here — change it if the deploy moves. -->
+<link rel="canonical" href="https://reynikg.github.io/color-palette/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Color Palette">
+<meta property="og:title" content="Color Palette from Image">
+<meta property="og:description" content="Extract a color palette from any image. Runs entirely in the browser — nothing is uploaded.">
+<meta property="og:url" content="https://reynikg.github.io/color-palette/">
+<meta property="og:image" content="https://reynikg.github.io/color-palette/images/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An exported palette plate: a source image with sampled swatches and their hex codes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Color Palette from Image">
+<meta name="twitter:description" content="Extract a color palette from any image. Runs entirely in the browser — nothing is uploaded.">
+<meta name="twitter:image" content="https://reynikg.github.io/color-palette/images/og-image.png">
+<meta name="twitter:image:alt" content="An exported palette plate: a source image with sampled swatches and their hex codes.">
+
 <script>
 /* set the ground before first paint — light is the default */
 try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch(e){}

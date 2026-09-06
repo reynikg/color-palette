@@ -55,45 +55,61 @@ const el=id=>document.getElementById(id);
 const hex=c=>'#'+[c.r,c.g,c.b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
 const pad2=n=>String(n).padStart(2,'0');
 const pad3=n=>String(n).padStart(3,'0');
-const token=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 // ---- theme: light is the default ground; explicit choice wins; auto follows the OS ----
 const THEMES=['light','dark','auto'];
+const SWAP_MS=280;                                  // keep in sync with .theming in styles.css
+const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)');
+let swapTimer=null;
+
 function readTheme(){ try{ return localStorage.getItem('theme')||'light'; }catch(e){ return 'light'; } }
-function applyTheme(t){
+
+// Ease the ground swap only. The class is on for the length of the fade and then
+// off again, so hover inversions stay instant and mechanical (design.md §5).
+function beginSwap(){
+  if(reduceMotion.matches) return;
+  const root=document.documentElement;
+  root.classList.add('theming');
+  clearTimeout(swapTimer);
+  swapTimer=setTimeout(()=>root.classList.remove('theming'), SWAP_MS+60);
+}
+
+function applyTheme(t, animate){
+  if(animate) beginSwap();                          // arm the fade before the tokens change
   document.documentElement.dataset.theme=t;
   try{ localStorage.setItem('theme',t); }catch(e){}
   const b=el('theme');
   b.innerHTML='&#9689; '+t;
   b.classList.toggle('on', t!=='light');   // accent once the default ground is overridden
-  makeWaveBg();
 }
-el('theme').onclick=()=>applyTheme(THEMES[(THEMES.indexOf(readTheme())+1)%THEMES.length]);
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{ if(readTheme()==='auto') makeWaveBg(); });
+el('theme').onclick=()=>applyTheme(THEMES[(THEMES.indexOf(readTheme())+1)%THEMES.length], true);
+// in AUTO the OS can flip the ground under us — fade that too
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{ if(readTheme()==='auto') beginSwap(); });
 
 // ---- wave-modulated dot-field background ----
 // dots on a grid; radius grows near flowing sine "wave" centerlines (spacing S, amplitude A)
 // S=band spacing, A=wave height, spread=fade width, maxR=peak dot size. Drawn in --line.
-function makeWaveBg(){
-  const w=innerWidth, h=innerHeight, g=20, S=120, A=120, spread=40, maxR=1.7, minR=0;
-  const rand=rng(1337);                                   // fixed seed → stable across resizes
-  // layered sines w/ random phases = meandering, non-repeating wave lines
-  const ph=[rand()*7,rand()*7,rand()*7], f=[2*Math.PI/340, 2*Math.PI/150, 2*Math.PI/610];
-  const waveAt=x=>A*(0.6*Math.sin(x*f[0]+ph[0]) + 0.3*Math.sin(x*f[1]+ph[1]) + 0.25*Math.sin(x*f[2]+ph[2]));
-  let dots='';
-  for(let x=0;x<w;x+=g){
-    const wobble=waveAt(x);
-    for(let y=0;y<h;y+=g){
-      const k=Math.round((y-wobble)/S);
-      const d=Math.abs(y-(k*S+wobble));           // distance to nearest wave line
-      const r=(minR+(maxR-minR)*Math.max(0,1-d/spread)) * (0.8+0.4*rand()); // jitter size
-      if(r<0.35) continue;
-      dots+=`<circle cx='${x}' cy='${y}' r='${r.toFixed(2)}'/>`;
-    }
-  }
-  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><g fill='${token('--line')}'>${dots}</g></svg>`;
-  document.body.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-}
+
+// function makeWaveBg(){
+//   const w=innerWidth, h=innerHeight, g=20, S=120, A=120, spread=40, maxR=1.7, minR=0;
+//   const rand=rng(1337);                                   // fixed seed → stable across resizes
+//   // layered sines w/ random phases = meandering, non-repeating wave lines
+//   const ph=[rand()*7,rand()*7,rand()*7], f=[2*Math.PI/340, 2*Math.PI/150, 2*Math.PI/610];
+//   const waveAt=x=>A*(0.6*Math.sin(x*f[0]+ph[0]) + 0.3*Math.sin(x*f[1]+ph[1]) + 0.25*Math.sin(x*f[2]+ph[2]));
+//   let dots='';
+//   for(let x=0;x<w;x+=g){
+//     const wobble=waveAt(x);
+//     for(let y=0;y<h;y+=g){
+//       const k=Math.round((y-wobble)/S);
+//       const d=Math.abs(y-(k*S+wobble));           // distance to nearest wave line
+//       const r=(minR+(maxR-minR)*Math.max(0,1-d/spread)) * (0.8+0.4*rand()); // jitter size
+//       if(r<0.35) continue;
+//       dots+=`<circle cx='${x}' cy='${y}' r='${r.toFixed(2)}'/>`;
+//     }
+//   }
+//   const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><g fill='${token('--line')}'>${dots}</g></svg>`;
+//   document.body.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+// }
 
 // ---- state ----
 let img=null, pixels=[], palette=[], k=5;
@@ -277,8 +293,7 @@ function exportPNG(){
 function download(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
 
 // ---- boot ----
-applyTheme(readTheme());
-addEventListener('resize', makeWaveBg);
+applyTheme(readTheme(), false);   // no fade on first paint — the ground is already correct
 setCount(5);
 el('seed-read').textContent=pad3(el('seed').value);
 

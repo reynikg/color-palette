@@ -1,0 +1,14 @@
+{
+  "name": "Color Palette from Image",
+  "short_name": "Color Palette",
+  "description": "Extract a color palette from any image. Runs entirely in the browser — nothing is uploaded.",
+  "icons": [
+    { "src": "android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "start_url": "../",
+  "scope": "../",
+  "theme_color": "#EDE9DE",
+  "background_color": "#EDE9DE",
+  "display": "standalone"
+}

@@ -31,6 +31,31 @@
 }
 
 *{box-sizing:border-box;margin:0;padding:0}
+
+/* ---- theme swap ---------------------------------------------------------
+   design.md forbids hover transitions — state must flip instantly. So the
+   fade is scoped to .theming, which script.js adds only while the ground is
+   changing and removes 280ms later. Hover inversions stay mechanical.
+   Colour properties only: no layout or opacity animates, so nothing shifts. */
+:root.theming,
+:root.theming *,
+:root.theming *::before,
+:root.theming *::after{
+  transition:background-color 280ms linear,
+             color 280ms linear,
+             border-color 280ms linear,
+             outline-color 280ms linear,
+             fill 280ms linear;
+}
+/* the source image and its markers are not part of the ground — never fade them */
+:root.theming .imgbox img,
+:root.theming .marker,
+:root.theming .sw .chip{transition:none}
+
+@media (prefers-reduced-motion:reduce){
+  :root.theming,:root.theming *,
+  :root.theming *::before,:root.theming *::after{transition:none}
+}
 [hidden]{display:none!important}
 
 body{
